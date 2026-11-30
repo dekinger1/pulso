@@ -53,7 +53,10 @@ header{margin-bottom:18px}
 .lcd .side b{font-size:26px;font-weight:400;display:block}
 .lcd .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:16px;border-top:1px dashed #1c291644;padding-top:8px}
 .dots{display:flex;gap:8px;flex-wrap:wrap;margin-right:auto}
-.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--lcdInk);opacity:.45}
+.dot{position:relative;width:20px;height:20px;padding:0;border-radius:50%;border:2px solid var(--lcdInk);background:transparent;opacity:.45;cursor:pointer;transition:border-radius .15s}
+.dot::after{content:"";position:absolute;inset:-9px -5px}
+.dot:focus-visible{outline:2px solid var(--lcdInk);outline-offset:3px}
+.dot.acc{opacity:.7}
 .dot.acc{border-radius:4px}
 .dot.on{background:var(--lcdInk);opacity:1}
 .dot.on.acc{background:var(--red);border-color:var(--red)}
@@ -64,7 +67,7 @@ header{margin-bottom:18px}
 .lcd .row>span:not(.tag){white-space:nowrap}
 #timeV{min-width:5ch}
 .pend{position:relative;background:#1a1b1e;border-radius:14px;box-shadow:inset 0 2px 8px #000a;overflow:hidden}
-.arm{position:absolute;left:50%;bottom:16px;width:4px;height:78%;margin-left:-2px;background:linear-gradient(#cfd2d6,#8d9197);border-radius:3px;transform-origin:50% 100%;transform:rotate(-26deg);transition:transform .5s ease-in-out}
+.arm{position:absolute;left:50%;bottom:16px;width:4px;height:78%;margin-left:-2px;background:linear-gradient(#cfd2d6,#8d9197);border-radius:3px;transform-origin:50% 100%;transform:rotate(-26deg);will-change:transform}
 .arm::before{content:"";position:absolute;left:-11px;top:22%;width:26px;height:18px;border-radius:5px;background:var(--red)}
 .pend::after{content:"";position:absolute;left:50%;bottom:8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#555a61}
 .transport{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -155,7 +158,7 @@ kbd{font:600 13px "Chakra Petch";border:1px solid var(--line);border-bottom-widt
 .keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14px}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 @media(max-width:600px){.device{grid-template-columns:minmax(0,1fr) 56px 56px;gap:10px}.lcd{grid-template-columns:minmax(0,1fr)}.lcd .side{text-align:left;width:auto;display:grid;grid-template-columns:5ch minmax(0,1fr);gap:0 12px}.lcd .side #patV,.lcd .side .cirow{grid-column:1/-1}.lcd .side{font-size:15px}.lcd .side b{font-size:17px}.lcd{padding:12px 12px}.lcd .side b{font-size:20px}.lcd .row{min-height:calc(2 * 28px + 6px);align-content:flex-start}.mix input{height:120px}}
-@media(prefers-reduced-motion:reduce){.arm{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.arm{will-change:auto}}
 /* ---------- mobile & tablet: locked top + swipeable panels ---------- */
 .pnav{display:none}
 @media(max-width:1000px){
@@ -258,7 +261,7 @@ kbd{font:600 13px "Chakra Petch";border:1px solid var(--line);border-bottom-widt
 
   <section class="card">
     <h2>Compasso e som</h2>
-    <p class="h">0 tempos = sem acento. Suba o fader “Voz” no mixer para ouvir a contagem.</p>
+    <p class="h">Toque nos tempos do visor para escolher os acentuados: quadrado = forte, bolinha = fraco. Suba o fader “Voz” no mixer para ouvir a contagem.</p>
     <div class="f"><label for="beats">Tempos por compasso</label><select id="beats" data-k="beats"></select></div>
     <div class="f"><label for="unit">Figura</label><select id="unit" data-k="unit"><option value="2">𝅗𝅥 (2)</option><option value="4">♩ (4)</option><option value="8">♪ (8)</option></select></div>
     <div class="chips" style="margin-top:10px" id="sigs"></div>
@@ -266,7 +269,7 @@ kbd{font:600 13px "Chakra Petch";border:1px solid var(--line);border-bottom-widt
     <div class="f" style="margin-top:12px"><label for="snd">Timbre do clique</label><select id="snd" data-k="sound" data-t="s"><option value="madeira">Bloco de madeira</option><option value="eletronico">Eletrônico</option><option value="beep">Beep</option><option value="clave">Clave</option><option value="cowbell">Cowbell</option></select></div>
     <div class="f"><span>Idioma da voz</span><div class="seg" data-seg="voiceLang" role="group" aria-label="Idioma da voz"><button class="btn" data-v="pt-BR">Português</button><button class="btn" data-v="en-US">Inglês</button></div></div>
     <div class="f"><span>Voz</span><div class="seg" data-seg="voiceSex" role="group" aria-label="Voz"><button class="btn" data-v="f">Feminina</button><button class="btn" data-v="m">Masculina</button></div></div>
-    <div class="f"><label for="vlead">Ajuste fino da voz <span class="val"><span id="vleadO"></span> ms</span></label><input id="vlead" type="range" min="-80" max="150" step="1" data-k="voiceNudge"></div>
+    <div class="f"><label for="vlead">Ajuste fino da voz <span class="val"><span id="vleadO"></span> ms</span></label><input id="vlead" type="range" min="-100" max="500" step="5" data-k="voiceNudge"></div>
     <p class="note" id="vmsg" style="min-height:calc(4 * 1.55em)"></p>
   </section>
 
@@ -324,7 +327,7 @@ kbd{font:600 13px "Chakra Petch";border:1px solid var(--line);border-bottom-widt
     <div class="f" id="calTap"><label>Calibrar atraso do toque <span class="val"><span id="calO"></span> ms</span></label><input type="range" min="0" max="120" step="1" data-k="tc.cal"></div>
     <div id="calMic" class="hide">
       <div class="f"><label>Sensibilidade do microfone <span class="val"><span id="sensO"></span>%</span></label><input type="range" min="0" max="1" step="0.01" data-k="tc.sens"></div>
-      <div class="f"><label>Calibrar atraso do microfone <span class="val"><span id="micCalO"></span> ms</span></label><input type="range" min="0" max="200" step="1" data-k="tc.micCal"></div>
+      <div class="f"><label>Calibrar atraso do microfone <span class="val"><span id="micCalO"></span> ms</span></label><input type="range" min="0" max="400" step="1" data-k="tc.micCal"></div>
     </div>
     <button class="btn" id="tcReset" style="margin-top:10px">Zerar estatísticas</button>
   </section>
@@ -379,7 +382,7 @@ kbd{font:600 13px "Chakra Petch";border:1px solid var(--line);border-bottom-widt
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const DEF={bpm:100,beats:4,unit:4,sound:'madeira',master:.9,volV:2,countIn:false,ciBars:'1',voiceLang:'pt-BR',voiceSex:'f',voiceNudge:0,
+const DEF={bpm:100,beats:4,unit:4,sound:'madeira',master:.9,volV:2,countIn:false,ciBars:'1',accents:[true,false,false,false],voiceLang:'pt-BR',voiceSex:'f',voiceNudge:0,
  mix:{acc:.9,q:.7,e:0,s:0,t:0,voice:0,drum:0},pattern:'',tempoMode:'fixo',
  grad:{from:80,to:120,inc:5,bars:4},quiet:{on:false,play:2,mute:2},
  timerMin:0,tc:{div:1,tol:20,cal:10,sens:.5,micCal:30},tone:{note:9,oct:4,a4:440,vol:.35}};
@@ -397,10 +400,11 @@ function sanitize(o){const n=(v,a,b,d)=>{v=Number(v);return isFinite(v)?clamp(v,
  for(const k in DEF.mix)o.mix[k]=n(o.mix[k],0,1,DEF.mix[k]);
  if(![2,4,8].includes(Number(o.unit)))o.unit=4;if(!['1','2'].includes(String(o.ciBars)))o.ciBars='1';o.ciBars=String(o.ciBars);
  if(!['fixo','gradual'].includes(o.tempoMode))o.tempoMode='fixo';
+ o.accents=Array.isArray(o.accents)&&o.accents.length===(o.beats||4)?o.accents.map(Boolean):defAccents(o.beats);
  o.quiet.play=Math.round(n(o.quiet.play,1,32,2));o.quiet.mute=Math.round(n(o.quiet.mute,1,32,2));o.timerMin=Math.round(n(o.timerMin,0,180,0));
  o.tone.note=Math.round(n(o.tone.note,0,11,9));o.tone.oct=Math.round(n(o.tone.oct,2,5,4));o.tone.a4=Math.round(n(o.tone.a4,435,445,440));o.tone.vol=n(o.tone.vol,0,1,.35);
  if(![1,2,3,4].includes(Number(o.tc.div)))o.tc.div=1;o.tc.div=Number(o.tc.div);if(![10,20,35].includes(Number(o.tc.tol)))o.tc.tol=20;o.tc.tol=Number(o.tc.tol);
- o.voiceNudge=n(o.voiceNudge,-80,150,0);o.grad.from=Math.round(n(o.grad.from,30,250,80));o.grad.to=Math.round(n(o.grad.to,30,250,120));o.grad.inc=Math.round(n(o.grad.inc,1,50,5));o.grad.bars=Math.round(n(o.grad.bars,1,64,4));o.tc.cal=n(o.tc.cal,0,120,10);o.tc.micCal=n(o.tc.micCal,0,200,30);o.tc.sens=n(o.tc.sens,0,1,.5);return o}
+ o.voiceNudge=n(o.voiceNudge,-100,500,0);o.grad.from=Math.round(n(o.grad.from,30,250,80));o.grad.to=Math.round(n(o.grad.to,30,250,120));o.grad.inc=Math.round(n(o.grad.inc,1,50,5));o.grad.bars=Math.round(n(o.grad.bars,1,64,4));o.tc.cal=n(o.tc.cal,0,120,10);o.tc.micCal=n(o.tc.micCal,0,400,30);o.tc.sens=n(o.tc.sens,0,1,.5);return o}
 let MEM=Array(8).fill(null);try{const m=JSON.parse(localStorage.getItem('pulso.mem'));if(Array.isArray(m))MEM=m.slice(0,8).concat(Array(8).fill(null)).slice(0,8).map(x=>x?migrate(x):null)}catch(e){}
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('pulso.v1',JSON.stringify(S))}catch(e){}},300)};
 const get=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
@@ -434,7 +438,11 @@ const SIGS=[[2,4],[3,4],[4,4],[5,4],[6,8],[7,8],[9,8],[12,8]];
 $('#sigs').innerHTML=SIGS.map(([b,u])=>`<button class="btn" data-sig="${b},${u}">${b}/${u}</button>`).join('');
 const renderPats=()=>{$('#pats').innerHTML=[{id:'',n:'Só clique'}].concat(PATS).map(p=>`<button class="btn${S.pattern===p.id?' sel':''}" data-pat="${p.id}">${p.n}</button>`).join('')};
 const renderMem=()=>{$('#mem').innerHTML=MEM.map((m,i)=>`<button class="btn" data-mem="${i}">M${i+1}<small>${m?esc(memSum(m)):'vazia'}</small></button>`).join('')};
-const renderDots=(on=-1)=>{const nb=S.beats||4;$('#dots').innerHTML=Array.from({length:nb},(_,i)=>`<span class="dot${i===0&&S.beats>0?' acc':''}${i===on?' on':''}"></span>`).join('')};
+/* accents: one flag per beat; square = accented, circle = normal */
+function defAccents(b){return Array.from({length:b||4},(_,i)=>i===0&&b>0)}
+function resetAccents(){S.accents=defAccents(S.beats)}
+const renderDots=(on=-1)=>{const n=S.beats||4;if(!Array.isArray(S.accents)||S.accents.length!==n)resetAccents();
+ $('#dots').innerHTML=Array.from({length:n},(_,i)=>`<button class="dot${S.accents[i]?' acc':''}${i===on?' on':''}" data-acc="${i}" aria-pressed="${!!S.accents[i]}" aria-label="Tempo ${i+1}: ${S.accents[i]?'forte':'fraco'} (toque para alternar)"></button>`).join('')};
 
 function sync(){
  $$('[data-k]').forEach(el=>{const v=el.dataset.k==='bpm'?bpmShown():get(S,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else if(document.activeElement!==el||el.type==='range')el.value=v});
@@ -458,7 +466,9 @@ function lcd(){
 
 /* ---------- audio ---------- */
 let ctx,master,noise;
+function setSession(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
 function ensure(){
+ setSession(mic?'play-and-record':'playback');
  if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
   master=ctx.createGain();master.gain.value=S.master;const boost=ctx.createGain();boost.gain.value=1.6/.9;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.06;master.connect(boost);boost.connect(lim);lim.connect(ctx.destination);
   noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -540,11 +550,11 @@ function sysRate(b){if(b<=RATE[0][0])return RATE[0][1];for(let i=1;i<RATE.length
 function warmSys(){if(S.voiceLang==='en-US'||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;const v=sysVoice()||sysVoices[0];if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)}catch(e){}}
 function saySys(t,b){
  if(!('speechSynthesis' in window))return;
- const target=performance.now()+(t-ctx.currentTime+(ctx.outputLatency||0))*1000,fire=target-sysLat-S.voiceNudge;
+ const target=performance.now()+(t-heardTime())*1000,fire=target-sysLat-S.voiceNudge; /* moment the click comes out of the speaker */
  setTimeout(()=>{if(!playing)return;try{
   const u=new SpeechSynthesisUtterance(PTW[b%12]),v=sysVoice()||sysVoices[0];if(v){u.voice=v;u.lang=v.lang}else u.lang='pt-BR';
   u.rate=sysRate(cur);u.volume=clamp(S.mix.voice*S.master/.9,0,1); /* system voices don't pass through Web Audio, so apply the master volume here */
-  u.onstart=()=>{const err=performance.now()-target+S.voiceNudge;if(Math.abs(err)<400)sysLat=clamp(sysLat+err*.35,0,300)};
+  u.onstart=()=>{const err=performance.now()-target+S.voiceNudge;if(Math.abs(err)<900)sysLat=clamp(sysLat+err*.35,0,800)};
   if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},Math.max(0,fire-performance.now()));
 }
 
@@ -553,7 +563,7 @@ let playing=false,cur=100,nextT=0,tick=0,beat=0,bar=0,timer=null,t0=0,vq=[],beat
 const nb=()=>S.beats||4;
 function start(){
  ensure();if(!voiceReady())loadVoice();warmSys();playing=true;tick=beat=0;vq=[];beatLog=[];lastG=null;
- bar=S.countIn?-Number(S.ciBars||1):0;lastSec=-1;
+ bar=S.countIn?-Number(S.ciBars||1):0;lastSec=-1;pend=null;
  cur=S.tempoMode==='gradual'?S.grad.from:S.bpm;
  bus=ctx.createGain();bus.connect(master);
  nextT=ctx.currentTime+.3;t0=nextT-bar*nb()*60/cur;patUpd();startTimer();sched();wake(true);if(!rafOn){rafOn=true;requestAnimationFrame(frame)}
@@ -574,7 +584,8 @@ async function wake(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.w
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&playing){if(ctx&&ctx.state!=='running')ctx.resume();wake(true);sched()}});
 function sched(){
  if(S.timerMin>0&&ctx.currentTime-t0>=S.timerMin*60){stop('Tempo de estudo concluído.');return}
- const ahead=document.hidden?1.5:.32;
+ const voiceLead=S.mix.voice>0&&S.voiceLang!=='en-US'?(sysLat+Math.max(0,S.voiceNudge))/1000+.12:0;
+ const ahead=document.hidden?1.5:Math.max(.32,Math.min(1.2,voiceLead)); /* the system voice must be fired before the click; look far enough ahead for it */
  while(nextT<ctx.currentTime+ahead){schedTick(nextT);nextT+=60/cur/12;if(++tick===12){tick=0;if(++beat>=nb()){beat=0;bar++}}}
 }
 let PAT=null;const patUpd=()=>{PAT=PATS.find(x=>x.id===S.pattern)||null};
@@ -600,7 +611,7 @@ function schedTick(t){
  const q=S.quiet,muted=q.on&&(bar%(q.play+q.mute))>=q.play,m=S.mix;
  if(tick===0){beatLog.push({t,dur:60/cur});if(beatLog.length>80)beatLog.shift();vq.push({t,beat,bar,muted,dur:60/cur,lab:beat===0?stepLabel(bar):null})}
  if(muted)return;
- if(tick===0){if(beat===0&&S.beats>0){if(m.acc>0)click(t,'acc',m.acc)}else if(m.q>0)click(t,'q',m.q);if(m.voice>0)say(t,beat)}
+ if(tick===0){if(S.accents[beat]){if(m.acc>0)click(t,'acc',m.acc)}else if(m.q>0)click(t,'q',m.q);if(m.voice>0)say(t,beat)}
  if(tick===6&&m.e>0)click(t,'e',m.e);
  if((tick===3||tick===9)&&m.s>0)click(t,'s',m.s);
  if((tick===4||tick===8)&&m.t>0)click(t,'t',m.t);
@@ -608,17 +619,22 @@ function schedTick(t){
  if(p&&m.drum>0){const st=12/p.res;if(tick%st===0){for(const k in p.p){const str=p.p[k],ch=str[(((bar%p.bars)*nb()+beat)*p.res+tick/st)%str.length];if(ch&&ch!=='-')drum(t,k,ch,m.drum)}}}
 }
 const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-let swing=1,lastSec=-1,rafOn=false;
+let swing=1,lastSec=-1,rafOn=false,pend=null;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+/* audio-clock time of what is coming out of the speaker right now (accounts for output latency, larger on phones and Bluetooth) */
+function heardTime(){try{const ts=ctx.getOutputTimestamp&&ctx.getOutputTimestamp();if(ts&&ts.contextTime>0&&ts.performanceTime>0)return ts.contextTime+(performance.now()-ts.performanceTime)/1000}catch(e){}return ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)}
 const EL={};for(const id of ['modeV','barV','lcd','quietV','ciV','bpmV','tnameV','arm','timeV','dots'])EL[id]=document.getElementById(id);
 function frame(){
  if(!playing||!ctx){rafOn=false;return}
- const now=ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0); /* show the beat when it is heard, not when it is queued */
+ const now=heardTime(); /* show the beat when it is heard, not when it is queued */
  while(vq.length&&vq[0].t<=now){const e=vq.shift();
   if(EL.dots.children.length!==nb())renderDots();
   [...EL.dots.children].forEach((d,i)=>d.classList.toggle('on',i===e.beat));
   EL.barV.textContent=e.ci?e.bar:e.bar+1;if(e.lab)EL.modeV.textContent=e.lab;EL.lcd.classList.toggle('mute',e.muted);EL.quietV.textContent=e.ci?'CONTAGEM':'SILÊNCIO';EL.ciV.classList.toggle('done',!e.ci&&S.countIn);EL.quietV.hidden=!(e.muted||e.ci);
   const b=Math.round(60/e.dur);if(EL.bpmV.textContent!==String(b)){EL.bpmV.textContent=b;EL.tnameV.textContent=tname(b)}
-  swing=-swing;EL.arm.style.transitionDuration=e.dur+'s';EL.arm.style.transform=`rotate(${swing*26}deg)`;}
+  swing=-swing;pend={t:e.t,dur:e.dur,dir:swing};}
+ /* pendulum: computed every frame from the audio clock, at an end of its swing exactly on each beat */
+ if(pend){const ph=clamp((now-pend.t)/pend.dur,0,1),a=reduceMotion.matches?(ph<.5?-pend.dir*26:pend.dir*26):-pend.dir*26*Math.cos(Math.PI*ph);EL.arm.style.transform=`rotate(${a.toFixed(2)}deg)`}
  const sec=Math.floor(Math.max(0,ctx.currentTime-t0));if(sec!==lastSec){lastSec=sec;EL.timeV.textContent=fmt(sec)}
  requestAnimationFrame(frame);
 }
@@ -637,8 +653,7 @@ function flashPad(){const pad=$('#pad');pad.classList.add('hit');setTimeout(()=>
 function hit(){
  flashPad();
  if(!playing||!ctx){$('#verdict').textContent='Toque o metrônomo primeiro (Espaço).';return}
- let h=ctx.currentTime;try{const ts=ctx.getOutputTimestamp();if(ts&&ts.contextTime>0)h=ts.contextTime+(performance.now()-ts.performanceTime)/1000}catch(e){}
- hitAt(h-S.tc.cal/1000);
+ hitAt(heardTime()-S.tc.cal/1000);
 }
 /* microphone input: onset detection in an AudioWorklet */
 const WORKLET=`class Onset extends AudioWorkletProcessor{constructor(){super();this.px=0;this.hp=0;this.env=0;this.slow=0;this.th=.1;this.ref=.06;this.last=-1;this.pk=0;this.n=0;
@@ -665,6 +680,7 @@ async function startMic(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='Este navegador não oferece acesso ao microfone.';return setInput('tap')}
  msg.textContent='Pedindo permissão para usar o microfone…';
  try{
+  setSession('play-and-record');
   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   if(tcInput!=='mic'){stream.getTracks().forEach(t=>t.stop());return}
   const onMsg=d=>{if(d.hit!=null)micHit(d.hit);else if(d.lvl!=null){$('#micLvl').style.width=dbPct(d.lvl)+'%';$('.meter').classList.toggle('hot',d.lvl>micTh())}};
@@ -695,11 +711,19 @@ async function startMic(){
   $('#calMic').classList.add('hide');$('#calTap').classList.remove('hide');$('#pad').textContent='Toque aqui no tempo';
  }
 }
-function stopMic(){if(!mic)return;try{mic.stream.getTracks().forEach(t=>t.stop());mic.src.disconnect();mic.node.disconnect();mic.z.disconnect()}catch(e){}mic=null;$('#micLvl').style.width='0'}
+function stopMic(){if(!mic)return;try{mic.stream.getTracks().forEach(t=>t.stop());mic.src.disconnect();mic.node.disconnect();mic.z.disconnect()}catch(e){}mic=null;$('#micLvl').style.width='0';resetAudio()}
+/* phones switch to a "call" audio mode (lower volume) while the mic is open, and some keep it until the audio engine restarts */
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function resetAudio(){
+ if(!ctx||!isMobile)return;const was=playing;if(was)stop();if(toneO)toneToggle();
+ const old=ctx;ctx=null;master=null;bus=null;workletOK=false;
+ setSession('playback');
+ setTimeout(()=>{try{old.close()}catch(e){}ensure();if(was&&!playing)start()},120);
+}
 function micHit(t){
  flashPad();
  if(!playing){$('#verdict').textContent='Batida ouvida — toque o metrônomo (Espaço) para medir.';return}
- hitAt(t-S.tc.micCal/1000-(ctx.outputLatency||ctx.baseLatency||0));
+ hitAt(t-S.tc.micCal/1000-(ctx.currentTime-heardTime())); /* mic time minus its own delay, minus how late the click reaches the speaker */
 }
 function hitAt(h){
  const pts=gridPts();let best=null;
@@ -760,7 +784,7 @@ function resetAll(mem){
 }
 
 /* ---------- setlist ---------- */
-const SLKEYS=['bpm','beats','unit','sound','voiceLang','voiceSex','voiceNudge','mix','pattern','tempoMode','grad','quiet','timerMin','countIn','ciBars'];
+const SLKEYS=['bpm','beats','unit','sound','voiceLang','voiceSex','voiceNudge','mix','pattern','tempoMode','grad','quiet','timerMin','countIn','ciBars','accents'];
 let SL={on:false,idx:0,songs:[]},slUndo=null;
 try{const v=JSON.parse(localStorage.getItem('pulso.setlist'));if(v&&Array.isArray(v.songs))SL={on:!!v.on,idx:Number(v.idx)||0,songs:v.songs.filter(x=>x&&x.cfg).map(x=>({name:String(x.name||'Sem nome').slice(0,40),cfg:migrate(x.cfg)}))}}catch(e){}
 const saveSL=()=>{try{localStorage.setItem('pulso.setlist',JSON.stringify(SL))}catch(e){}};
@@ -793,6 +817,7 @@ document.addEventListener('input',e=>{
  if(el.type==='number'&&e.type==='input'&&el.value==='')return;
  if(k==='bpm')return setBpm(v);
  set(S,k,v);sanitize(S);
+ if(k==='beats')resetAccents();
  if(k==='beats'||k==='unit')renderDots();
  if(k.startsWith('tone'))toneUpd();
  if(k==='master'&&master)master.gain.setTargetAtTime(S.master,ctx.currentTime,.02);
@@ -803,6 +828,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{if(e.target.closest('[data-k]'))sync()}); /* show the clamped value once the field is left */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.acc!=null){const i=Number(b.dataset.acc);S.accents[i]=!S.accents[i];const on=b.classList.contains('on');renderDots(on?i:-1);save();return}
  if(b.id==='play')return playing?stop():start();
  if(b.dataset.slm){SL.on=b.dataset.slm==='on';saveSL();renderSL();if(SL.on&&SL.songs.length)goSong(SL.idx);return}
  if(b.id==='slPrev')return goSong(SL.idx-1);
@@ -816,8 +842,8 @@ document.addEventListener('click',e=>{
  const sg=b.closest('[data-seg]');if(sg&&b.dataset.v){S[sg.dataset.seg]=b.dataset.v;loadVoice();renderVmsg();sync();save();return}
  if(b.id==='tap')return tap();
  if(b.dataset.d)return setBpm(bpmShown()+Number(b.dataset.d));
- if(b.dataset.sig){const[x,y]=b.dataset.sig.split(',').map(Number);S.beats=x;S.unit=y;renderDots();sync();save();return}
- if('pat' in b.dataset){S.pattern=b.dataset.pat;patUpd();const p=PATS.find(x=>x.id===S.pattern);if(p){S.beats=p.beats;S.unit=p.res===3&&p.beats===2?8:4;if(S.mix.drum===0)S.mix.drum=.8}renderPats();renderDots();sync();save();return}
+ if(b.dataset.sig){const[x,y]=b.dataset.sig.split(',').map(Number);S.beats=x;S.unit=y;resetAccents();renderDots();sync();save();return}
+ if('pat' in b.dataset){S.pattern=b.dataset.pat;patUpd();const p=PATS.find(x=>x.id===S.pattern);if(p){S.beats=p.beats;S.unit=p.res===3&&p.beats===2?8:4;resetAccents();if(S.mix.drum===0)S.mix.drum=.8}renderPats();renderDots();sync();save();return}
  if(b.id==='tcReset')return tcReset();
  if(b.dataset.in)return setInput(b.dataset.in);
  if(b.id==='toneB')return toneToggle();
@@ -876,6 +902,7 @@ $('#slList').addEventListener('change',e=>{const i=e.target.dataset.slname;if(i=
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();close(true)}else if(e.key==='Escape'){e.preventDefault();close(false)}});
  inp.addEventListener('blur',()=>close(true));
 }
+addEventListener('pointerdown',function w(){removeEventListener('pointerdown',w,true);warmSys()},true); /* the first utterance is the slowest: get it out of the way early */
 renderPats();renderMem();renderDots();renderVmsg();sync();renderSL();
 }
 </script>

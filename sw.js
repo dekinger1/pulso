@@ -1,6 +1,6 @@
 /* Pulso service worker: works offline after the first visit.
    When you publish a new version, change VERSION so phones pick it up. */
-const VERSION = 'pulso-v1';
+const VERSION = 'pulso-v5';
 const APP = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png'];
